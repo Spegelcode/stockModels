@@ -1,23 +1,26 @@
-package com.stockmodels.api;
+package com.stockmodels.external;
 
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-public class StockMarketAPI {
+@Service
+public class FinnhubService {
 
-    // ⚠️ Put your Finnhub API key here
-    private static final String API_KEY = "d7fs509r01qqb8rhda2gd7fs509r01qqb8rhda30";
+    @Value("${finnhub.api.key}")
+    private String apiKey;
 
     private static final String BASE_URL = "https://finnhub.io/api/v1/quote?symbol=";
 
     public JSONObject fetchStockData(String symbol) {
 
         try {
-            String urlString = BASE_URL + symbol + "&token=" + API_KEY;
+            String urlString = BASE_URL + symbol + "&token=" + apiKey;
 
             URL url = new URL(urlString);
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -27,7 +30,6 @@ public class StockMarketAPI {
             int responseCode = conn.getResponseCode();
 
             if (responseCode != 200) {
-                System.out.println("API error for " + symbol);
                 return null;
             }
 
@@ -47,8 +49,6 @@ public class StockMarketAPI {
             return new JSONObject(response.toString());
 
         } catch (Exception e) {
-            System.out.println("Error fetching data for " + symbol);
-            e.printStackTrace();
             return null;
         }
     }
