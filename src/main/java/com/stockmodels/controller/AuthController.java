@@ -22,6 +22,7 @@ public class AuthController {
 
         if (request.getUsername().equals("user") && request.getPassword().equals("password")) {
             String token = jwtService.generateToken("user", "ROLE_USER");
+            return new LoginResponse(token);
         }
 
         throw new RuntimeException("Invalid username or password");
