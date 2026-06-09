@@ -1,17 +1,32 @@
 package com.stockmodels.service;
 
 import com.stockmodels.dto.StockAnalysisResponse;
+import com.stockmodels.exception.AnalysisNotFoundException;
 import com.stockmodels.external.FinnhubService;
+import com.stockmodels.repository.AnalysisRepository;
 import org.json.JSONObject;
 import org.springframework.stereotype.Service;
-
+import java.util.List;
 @Service
 public class StockAnalysisService {
 
     private final FinnhubService finnhubService;
 
-    public StockAnalysisService(FinnhubService finnhubService) {
+    private final AnalysisRepository analysisRepository;
+
+
+    public StockAnalysisService(FinnhubService finnhubService, AnalysisRepository analysisRepository) {
         this.finnhubService = finnhubService;
+        this.analysisRepository = analysisRepository;
+
+    }
+
+    public StockAnalysisResponse getAnalysisById(Long id) {
+        return analysisRepository.findById(id).orElseThrow(() -> new AnalysisNotFoundException(id));
+    }
+
+    public void deleteAnalysisById(Long id) {
+        analysisRepository.deleteById(id);
     }
 
     public StockAnalysisResponse analyze(String symbol) {
@@ -36,7 +51,7 @@ public class StockAnalysisService {
             recommendation = "HOLD";
         }
 
-        return new StockAnalysisResponse(
+        StockAnalysisResponse response= new StockAnalysisResponse(
                 symbol.toUpperCase(),
                 currentPrice,
                 previousClose,
@@ -44,5 +59,9 @@ public class StockAnalysisService {
                 percentChange,
                 recommendation
         );
+        return analysisRepository.save(response);
+    }
+    public List<StockAnalysisResponse>  getAllAnalyses() {
+        return analysisRepository.findALL();
     }
 }

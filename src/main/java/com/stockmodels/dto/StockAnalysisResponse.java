@@ -8,6 +8,7 @@ public class StockAnalysisResponse {
     private double priceChange;
     private double percentChange;
     private String recommendation;
+    private Long id;
 
     public StockAnalysisResponse(String symbol, double currentPrice, double previousClose,
                                  double priceChange, double percentChange, String recommendation) {
@@ -41,5 +42,12 @@ public class StockAnalysisResponse {
 
     public String getRecommendation() {
         return recommendation;
+    }
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+
     }
 }
